@@ -52,6 +52,14 @@ SCPI_ETIQUETTES = """
    •   4BE : revenus fonciers bruts : total de la ligne 111 du tableau page 4
    TOTAL (à reporter en ligne 4EA de votre déclaration principale)   12,16€
 """
+ASSURANCE_VIE = """
+   Produits des contrats de 8 ans et plus, à répartir       2UU   900
+   Primes n'excédant pas 150 000 €                          2VV   600
+   Primes excédant 150 000 €                                2WW   200
+   Produits, versements avant le 27/09/2017                 2CH   400
+   Revenus soumis aux prélèvements sociaux sans CSG déductible   2CG   900
+   Autres revenus avec CSG déductible                       2DF   400
+"""
 PAGE_REEL = "Pour les personnes déclarant au régime réel\n l'impôt français   8TK   668 €\n"
 PAGE_MICRO = "Pour les personnes déclarant au régime micro-foncier\n l'impôt français   8TK   846 €\n"
 
@@ -102,6 +110,11 @@ class Controles(unittest.TestCase):
     def test_2cg_dont_le_libelle_cite_2bh(self):
         alertes = e.controler(e.retenir(e.relever(SCPI_ETIQUETTES), "reel")[0])
         self.assertTrue(any("2BH" in a for a in alertes))
+
+    def test_assurance_vie(self):
+        retenus = e.retenir(e.relever(ASSURANCE_VIE), "reel")[0]
+        self.assertEqual({r.case for r in retenus}, {"2UU", "2VV", "2WW", "2CH", "2CG", "2DF"})
+        self.assertEqual(e.controler(retenus), ["2VV + 2WW (800) différent de 2UU (900)"])
 
     def test_texte_illisible(self):
         self.assertTrue(e.texte_illisible("\x01\ufffd" * 500))

@@ -17,13 +17,14 @@ from pathlib import Path
 
 # fmt: off
 CASES = {
-    "2AB", "2BH", "2CA", "2CG", "2CH", "2CK", "2DC", "2DG", "2DH", "2DI", "2EE", "2FU", "2TR", "2TS", "2TT",
+    "2AB", "2BH", "2CA", "2CG", "2CH", "2CK", "2DC", "2DF", "2DG", "2DH", "2DI", "2EE", "2FU", "2TR", "2TS", "2TT",
     "2UU", "2VV", "2WW", "2XX", "2YY", "2ZZ", "3VG", "3VH", "3VZ", "4BA", "4BB", "4BC", "4BD", "4BE", "4BK",
     "4BL", "4EA", "4EB", "8PL", "8TI", "8TK", "8VL",
 }
 # fmt: on
 CASES_MICRO = {"4BE", "4BK", "4EB"}
 CASES_REEL = {"4BA", "4BB", "4BC", "4BD", "4BL", "4EA"}
+CASES_ASSURANCE_VIE = {"2CH", "2DH", "2UU", "2VV", "2WW", "2XX", "2YY", "2ZZ"}
 LIGNES_2044 = {"A": "L111", "B": "L112", "C": "L113", "D": "L114"}
 
 CODE = re.compile(r"(?<![\w=])(" + "|".join(f"{c[0]} ?{c[1:]}" for c in CASES) + r")(?!\w)")
@@ -147,8 +148,11 @@ def controler(releves: list[Releve]) -> list[str]:
         alertes.append(f"8TK ({m['8TK']}) inférieur à 4BL ({m['4BL']})")
     soumis = m.get("2BH", m.get("2CG"))
     revenus = sum(m.get(case, Decimal(0)) for case in ("2DC", "2TS", "2TR"))
-    if soumis is not None and abs(soumis - revenus) > 2:
+    # En assurance-vie, 2BH et 2CG portent sur les produits du contrat, absents de 2DC, 2TS et 2TR.
+    if soumis is not None and not CASES_ASSURANCE_VIE & m.keys() and abs(soumis - revenus) > 2:
         alertes.append(f"2BH ou 2CG ({soumis}) différent de 2DC + 2TS + 2TR ({revenus})")
+    if all(case in m for case in ("2UU", "2VV", "2WW")) and abs(m["2VV"] + m["2WW"] - m["2UU"]) > 1:
+        alertes.append(f"2VV + 2WW ({m['2VV'] + m['2WW']}) différent de 2UU ({m['2UU']})")
     for releve in releves:
         if releve.case == "2CG" and "2BH" in releve.ligne:
             alertes.append("2CG : le libellé cite aussi 2BH, choisis la case d'après le texte de l'émetteur")

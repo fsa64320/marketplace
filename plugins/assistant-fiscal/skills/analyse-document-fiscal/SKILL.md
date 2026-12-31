@@ -3,7 +3,7 @@ name: analyse-document-fiscal
 description: >
   Analyse un ou plusieurs documents fiscaux fournis (IFU, relevé fiscal SCPI,
   attestation assurance-vie, relevé PEA), extrait les montants, les consolide par
-  case de la 2042 et produit une synthèse avec guide de saisie. Utiliser quand
+  case de la 2042 et répond court : les cases à saisir et les points à vérifier. Utiliser quand
   l'utilisateur partage ou mentionne un document fiscal reçu : "analyse mon IFU",
   "lis mon relevé fiscal SCPI", "que signifie cette case de mon IFU",
   "j'ai reçu un document de ma banque", "IFU Boursorama", "relevé Linxea",
@@ -31,12 +31,13 @@ Il lit les documents fiscaux de l'utilisateur, en extrait chaque montant déclar
    - « Cases imprimées sans montant » : ces cases sont vides sur le document. N'y mets jamais le montant d'une ligne voisine ;
    - « à trancher » ou ligne ⚠️ : rouvre le PDF à la page indiquée, choisis d'après le libellé, corrige `montants.json` et dis-le dans la réponse ;
    - code 3 : le document est scanné ou son texte est illisible. Ouvre-le avec l'outil de lecture, relève les cases à l'œil et ajoute-les à `montants.json`, un objet par montant : `{"document": "IFU banque B", "case": "2DC", "montant": 1200.50}`, avec `null` pour un montant illisible. Signale dans la réponse que ce document a été lu à l'œil.
-5. Pour chaque document, note l'émetteur, le titulaire, l'année des revenus et le type. Relève aussi ce que le script ne lit pas : ventilation par pays (2047), valeur IFI des parts, attestation d'intérêts d'emprunt personnels. Les lignes `L111` à `L114` du script sont les totaux de la 2044 : reporte-les en 4BA sans 2044 si le foyer n'a que des SCPI.
-6. Additionne les cases avec `python3 ../optimisation-fiscale/scripts/calcul_fiscal.py totaux --fichier /tmp/releves/montants.json`, reprends ses totaux et son détail, puis supprime `montants.json` : il contient des données personnelles. Pour une case « Incomplet », demande le montant à l'utilisateur. Une case absente de tous les documents vaut `0,00 €` avec le statut `— Non concerné`.
+5. Pour chaque document, note l'émetteur, le titulaire, l'année des revenus et le type. Relève aussi ce que le script ne lit pas : ventilation par pays (2047), valeur IFI des parts, attestation d'intérêts d'emprunt personnels. Les lignes `L111` à `L114` du script sont les totaux de la 2044, pas des cases de la 2042. Si le foyer n'a que des SCPI, il n'y a pas de 2044 : le net (`L114`) va en 4BA. Quand le relevé imprime déjà 4BA, ne l'ajoute pas une seconde fois.
+6. Additionne les cases avec `python3 ../optimisation-fiscale/scripts/calcul_fiscal.py totaux --fichier /tmp/releves/montants.json`, reprends ses totaux et son détail, puis supprime `montants.json` : il contient des données personnelles. Pour une case « Incomplet », demande le montant à l'utilisateur. Ne liste pas les cases absentes de tous les documents.
 7. Applique le skill `verification-legislation` du plugin : il fixe l'année des revenus et produit la fiche de vérification qui donne chaque taux, seuil et numéro de case à utiliser. Passe-lui l'année de revenus relevée à l'étape 5.
-8. Produis la réponse en suivant `assets/format-reponse.md` : les 12 blocs, dans l'ordre. Un bloc sans objet (2044, 2047, 2074, IFI, PEA) se réduit à sa phrase « non applicable ». Chiffre le bloc 11 avec les commandes `impot` et `capital` du même script ; omets-le si le revenu imposable ou le nombre de parts manque.
-9. Formate chaque montant `X XXX,XX €` (espace pour les milliers, virgule décimale).
-10. Termine toujours par le bloc 12 (mise en garde).
+8. Si un document porte un rachat d'assurance-vie ou de capitalisation (cases 2UU, 2VV, 2WW, 2ZZ, 2CH, 2DH, 2XX, 2YY), lis `references/assurance-vie.md`.
+9. Réponds en suivant `assets/format-reponse.md`. La réponse tient sur un écran : seules les cases qui ont un montant ou qui demandent une action, et seules les sections que les documents déclenchent. N'écris jamais « non applicable ».
+10. N'estime l'impôt que si l'utilisateur le demande, avec les commandes `impot` et `capital` du même script. Sans revenu imposable ou nombre de parts, demande-les. Le script ne couvre pas l'assurance-vie : dis-le au lieu de la calculer de tête.
+11. Formate chaque montant `X XXX,XX €` (espace pour les milliers, virgule décimale).
 
 ## Règles
 

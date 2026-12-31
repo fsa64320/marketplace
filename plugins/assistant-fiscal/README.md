@@ -76,6 +76,10 @@ Les tests utilisent des documents inventés. Ne mets jamais un vrai relevé dans
 cd plugins/assistant-fiscal/skills/analyse-document-fiscal/scripts && python3 -m unittest discover -s tests -t .
 ```
 
+## Cas types
+
+`evals/` contient des cas inventés avec la réponse attendue, à rejouer après un changement d'`analyse-document-fiscal`.
+
 ## Serveur MCP
 
 `.mcp.json` déclare le serveur MCP public de BENSAID Avocats (`https://outils.bensaid-avocats.fr/mcp`), gratuit, sans authentification, en lecture seule. `verification-legislation` l'utilise à son étape 7 :

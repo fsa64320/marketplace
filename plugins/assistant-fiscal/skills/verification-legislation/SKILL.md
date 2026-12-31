@@ -49,7 +49,7 @@ Il fixe l'année des revenus, confronte les valeurs de référence du plugin à 
    - une valeur absente, ou plus ancienne que l'année visée, ne prouve rien : le corpus du serveur et OpenFisca peuvent avoir du retard sur une loi récente ; garde alors le résultat de l'étape 6 ;
    - ce serveur est un service tiers gratuit : s'il ne répond pas, continue sans lui et ne le signale que si l'étape 6 n'a rien donné.
 8. Attribue un statut à chaque élément : ✅ confirmé par une source officielle de l'année, ⚠️ trouvé hors source officielle ou sources contradictoires, ❌ non vérifiable (pas d'outil web, ou rien trouvé pour cette année) ; dans ce dernier cas garde la valeur de référence et indique son année.
-9. Place la fiche en tête de ta réponse, au format de `assets/fiche-verification.md`.
+9. Place la fiche en tête de ta réponse, au format de `assets/fiche-verification.md`, sauf si le skill appelant fixe une forme plus courte.
 10. Dans le reste de la réponse, accole « (à confirmer) » à tout chiffre décisif ⚠️ ou ❌, et ne présente pas un résultat qui en dépend comme certain.
 11. Si une valeur vérifiée diffère de la valeur de référence, utilise la valeur vérifiée et termine la réponse par : « Valeurs de référence du plugin à mettre à jour dans fsa64320/marketplace : [élément] [ancienne valeur] → [nouvelle valeur] ([source]). » Ne modifie aucun fichier du plugin installé.
 
