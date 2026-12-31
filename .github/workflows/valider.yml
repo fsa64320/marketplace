@@ -107,6 +107,14 @@ jobs:
         working-directory: plugins/assistant-fiscal/skills/optimisation-fiscale/scripts
         run: python3 -m unittest discover -s tests -t .
 
+      - name: Tests des données CESU
+        working-directory: plugins/urssaf-cesu/skills/recuperer-donnees-cesu/scripts
+        run: python3 -m unittest discover -s tests -t .
+
+      - name: Tests du deck Anki
+        working-directory: plugins/anki-deck-builder/skills/creer-deck-anki
+        run: uv run --frozen --project scripts python -m unittest discover -s scripts/tests -t scripts
+
       - name: bandit
         run: uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts
 

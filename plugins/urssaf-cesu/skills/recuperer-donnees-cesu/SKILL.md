@@ -75,10 +75,11 @@ personnelles et produit le tableau. Lance-le depuis le dossier de ce skill.
 6. Produis le tableau, une option `--champ` par rôle retenu, et `--liste` si tu l'as
    utilisée à l'étape 4 :
 
-   `python3 scripts/extraire_cesu.py tableau --fichier reponse.json --champ employe=salarie.prenom,salarie.nom --champ periode=periode --champ brut=montants.salaireBrut --champ net=montants.salaireNet --champ patronal=montants.cotisationsPatronales --champ salarial=montants.cotisationsSalariales`
+   `python3 scripts/extraire_cesu.py tableau --fichier reponse.json --champ employe=salarie.prenom,salarie.nom --champ periode=periode --champ brut=montants.salaireBrut --champ net=montants.salaireNet --champ patronal=montants.cotisationsPatronales --champ salarial=montants.cotisationsSalariales --periode 2025`
 
-   Garde seulement les lignes de la période demandée à l'étape 1, puis présente le
-   tableau tel quel :
+   `--periode` reçoit la période de l'étape 1, `AAAA` ou `AAAA-MM` : le script filtre
+   les lignes et calcule les totaux dessus. Ne retire aucune ligne à la main. Présente
+   le tableau tel quel :
 
    | Employé | Période | Salaire brut | Salaire net | Cotis. patronales | Cotis. salariales | Coût employeur |
    | --- | --- | ---: | ---: | ---: | ---: | ---: |

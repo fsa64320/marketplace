@@ -25,10 +25,10 @@ Tableau généré par `python3 scripts/catalogue.py` à partir des manifestes ; 
 | Plugin | Version | Description | Composants |
 | --- | --- | --- | --- |
 | `ai-builder` | 1.0.4 | Skills pour construire et diagnostiquer des skills, agents, commandes slash et hooks | Skills : `agent-builder`, `hooks-builder`, `skill-builder`, `slash-command-builder` |
-| `anki-deck-builder` | 0.1.1 | Construit des decks Anki (.apkg) sur n'importe quel thème, à partir du web ou de fichiers fournis, avec voix neuronale naturelle pour les langues | Skills : `creer-deck-anki` |
-| `assistant-fiscal` | 2.4.0 | Assistant fiscal pour les contribuables français : analyse des documents fiscaux (IFU, relevés SCPI), guide de la déclaration 2042/2044/2047, optimisation et questions fiscales | Skills : `analyse-document-fiscal`, `expert-fiscal-qa`, `guide-declaration`, `optimisation-fiscale`, `verification-legislation` · MCP : `bensaid-avocats` |
+| `anki-deck-builder` | 0.1.2 | Construit des decks Anki (.apkg) sur n'importe quel thème, à partir du web ou de fichiers fournis, avec voix neuronale naturelle pour les langues | Skills : `creer-deck-anki` |
+| `assistant-fiscal` | 2.4.1 | Assistant fiscal pour les contribuables français : analyse des documents fiscaux (IFU, relevés SCPI), guide de la déclaration 2042/2044/2047, optimisation et questions fiscales | Skills : `analyse-document-fiscal`, `expert-fiscal-qa`, `guide-declaration`, `optimisation-fiscale`, `verification-legislation` · MCP : `bensaid-avocats` |
 | `cse-totalenergies` | 0.1.1 | Informations sur le CSE TotalEnergies Pau et le CSEC UES AGSH : solde de subvention, voyages et séjours, aides et prêts, échéances, préparation de demandes | Skills : `aides-et-prets`, `echeances-et-actualites`, `naviguer-cse-csec`, `preparer-une-demande`, `solde-et-consommations`, `voyages-et-sejours` |
-| `urssaf-cesu` | 2.0.0 | Récupère les salaires et cotisations déclarés sur le portail CESU de l'Urssaf et les met en tableau | Skills : `recuperer-donnees-cesu` |
+| `urssaf-cesu` | 2.0.1 | Récupère les salaires et cotisations déclarés sur le portail CESU de l'Urssaf et les met en tableau | Skills : `recuperer-donnees-cesu` |
 <!-- plugins:end -->
 
 Les composants d'un plugin sont préfixés par son nom : `ai-builder:skill-builder`.

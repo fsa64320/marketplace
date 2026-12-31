@@ -101,6 +101,14 @@ class Controles(unittest.TestCase):
         self.assertIsNone(retenus[0].montant)
         self.assertIn("2TR : plusieurs montants", conflits[0])
 
+    def test_montant_non_colle_a_l_annee(self):
+        self.assertEqual(montants("2TR : intérêts perçus en 2025 150,00 €\n"), {"2TR": D("150.00")})
+
+    def test_point_des_milliers_et_points_de_conduite(self):
+        self.assertEqual(montants("2TR : intérêts   1.234,56 €\n"), {"2TR": D("1234.56")})
+        self.assertEqual(montants("Revenus   2DC   1.234\n"), {"2DC": 1234})
+        self.assertEqual(montants("2TS : revenus .......150 €\n"), {"2TS": 150})
+
     def test_recoupements(self):
         self.assertEqual(e.controler(e.retenir(e.relever(IFU_COURTIER), "reel")[0]), [])
         faux = SCPI_FLECHES.replace("D   ➧   1 000,50", "D   ➧   1 900,50")

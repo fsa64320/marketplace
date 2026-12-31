@@ -321,7 +321,8 @@ def construire_paquet(spec: Spec, audio, dossier_audio: Path) -> tuple:
         nom_deck = f"{spec.titre}::{carte['sous_deck']}" if carte.get("sous_deck") else spec.titre
         deck = decks.setdefault(nom_deck, genanki.Deck(identifiant("deck", nom_deck), nom_deck))
         valeurs = valeurs_note(spec, rang, carte, audio)
-        guid = genanki.guid_for(spec.titre, spec.modele, valeurs[0], valeurs[1] if spec.modele != "trous" else "")
+        # Le premier champ seul identifie la note. Le "" garde les identifiants des notes à second champ vide.
+        guid = genanki.guid_for(spec.titre, spec.modele, valeurs[0], "")
         deck.add_note(genanki.Note(model=modele, fields=valeurs, tags=tags_carte(spec, carte), guid=guid))
     paquet = genanki.Package(list(decks.values()))
     if audio:
