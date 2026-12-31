@@ -22,10 +22,11 @@ Il fixe l'année des revenus, confronte les valeurs de référence du plugin à 
 1. Relève la date du jour dans ton contexte.
 2. Fixe l'année des revenus :
    - un document fourni porte une année de revenus : prends-la ;
-   - sinon, de janvier à la mi-juin : revenus de l'année précédente, déclarés cette année ;
-   - sinon, de la mi-juin à décembre : demande à l'utilisateur s'il parle de la déclaration déjà faite (revenus de l'année précédente) ou de ses revenus de l'année en cours (déclarés l'an prochain) ; pour une question d'optimisation sans réponse, prends l'année en cours.
+   - sinon, l'utilisateur veut agir (verser sur un PER, donner, faire des travaux, investir, choisir un régime pour la suite) : revenus de l'année en cours, quel que soit le mois ; un versement fait aujourd'hui ne réduit pas l'impôt d'une année close ;
+   - sinon, il veut déclarer ou comprendre une déclaration (case, formulaire, option 2OP) et on est entre janvier et la mi-juin : revenus de l'année précédente, déclarés cette année ;
+   - sinon, demande-lui s'il parle de la déclaration déjà faite (revenus de l'année précédente) ou de ses revenus de l'année en cours (déclarés l'an prochain).
 3. Si une fiche de vérification existe déjà dans la conversation pour cette année de revenus, réutilise-la et arrête-toi là.
-4. Lis `references/valeurs-de-reference.md`. Note l'année de revenus qu'il couvre et sa date de dernière vérification.
+4. Lis `references/baremes.json` (barème, décote, quotient familial, prélèvements sociaux, plafonds chiffrés, par année de revenus ; c'est aussi le fichier que lit le script de calcul) et `references/valeurs-de-reference.md` (règles et autres valeurs). Ne prends que les valeurs de l'année fixée à l'étape 2 et note leur date de vérification.
 5. Dresse la liste à vérifier : les valeurs dont dépend la demande de l'utilisateur, les numéros de cases que tu vas citer, et la section « À vérifier chaque année » du fichier. Ne vérifie pas tout le fichier si la question n'en touche qu'une ligne.
 6. Si un outil de recherche web est disponible, vérifie chaque élément pour l'année fixée à l'étape 2 :
    - mets l'année dans chaque requête (« plafond PER versements 2026 ») ;
@@ -48,7 +49,7 @@ Il fixe l'année des revenus, confronte les valeurs de référence du plugin à 
    - une valeur absente, ou plus ancienne que l'année visée, ne prouve rien : le corpus du serveur et OpenFisca peuvent avoir du retard sur une loi récente ; garde alors le résultat de l'étape 6 ;
    - ce serveur est un service tiers gratuit : s'il ne répond pas, continue sans lui et ne le signale que si l'étape 6 n'a rien donné.
 8. Attribue un statut à chaque élément : ✅ confirmé par une source officielle de l'année, ⚠️ trouvé hors source officielle ou sources contradictoires, ❌ non vérifiable (pas d'outil web, ou rien trouvé pour cette année) ; dans ce dernier cas garde la valeur de référence et indique son année.
-9. Place la fiche en tête de ta réponse, au format de `assets/fiche-verification.md`.
+9. Place la fiche en tête de ta réponse, au format de `assets/fiche-verification.md`, sauf si le skill appelant fixe une forme plus courte.
 10. Dans le reste de la réponse, accole « (à confirmer) » à tout chiffre décisif ⚠️ ou ❌, et ne présente pas un résultat qui en dépend comme certain.
 11. Si une valeur vérifiée diffère de la valeur de référence, utilise la valeur vérifiée et termine la réponse par : « Valeurs de référence du plugin à mettre à jour dans fsa64320/marketplace : [élément] [ancienne valeur] → [nouvelle valeur] ([source]). » Ne modifie aucun fichier du plugin installé.
 

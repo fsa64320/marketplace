@@ -1,57 +1,53 @@
 # Valeurs de référence
 
-**Revenus couverts : 2025 (déclaration 2026). Dernière vérification : 2026-10-18.**
-
-Ces valeurs sont un point de départ, jamais une réponse. Le skill `verification-legislation` les confirme, ou les remplace, pour l'année demandée avant tout usage.
-
-## Revenus du capital
-
-| Revenu | Prélèvements sociaux (PS) | PFU (12,8 % + PS) |
+| Revenus couverts | Déclaration | Dernière vérification |
 |---|---|---|
-| Dividendes, intérêts, revenus 2025 | 17,2 % | 30 % |
-| Dividendes, intérêts, revenus 2026 | 18,6 % | 31,4 % |
-| Plus-values mobilières, revenus 2025 | 18,6 % — fiche impots.gouv.fr « J'ai réalisé une plus-value mobilière… », mise à jour le 17/07/2026, vérifiée le 18/10/2026 | 31,4 % |
-| Location meublée non professionnelle (LMNP), revenus 2025 | 18,6 % selon la presse spécialisée ; **à confirmer** sur une source officielle (OpenFisca n'intègre pas encore la hausse, oct. 2026) | — |
-| Revenus fonciers (location nue), plus-values immobilières, assurance-vie, PEL / CEL | 17,2 % | — |
+| 2025 | 2026 | 2026-12-31 |
+| 2026 | 2027 | 2026-12-31 |
 
-Origine : LFSS 2026, CSG de 9,2 % à 10,6 % sur les revenus du patrimoine et de placement, hors exclusions ci-dessus.
+Ces valeurs sont un point de départ, jamais une réponse. Le skill `verification-legislation` les confirme, ou les remplace, pour l'année demandée avant tout usage. Prends les valeurs de l'année des revenus, pas celle de la déclaration.
 
-## Barème de l'impôt sur le revenu, revenus 2025 (par part)
+## Valeurs chiffrées dans `baremes.json`
 
-| Tranche | Taux |
-|---|---|
-| jusqu'à 11 600 € | 0 % |
-| de 11 601 € à 29 579 € | 11 % |
-| de 29 580 € à 84 577 € | 30 % |
-| de 84 578 € à 181 917 € | 41 % |
-| au-delà de 181 917 € | 45 % |
+`baremes.json` est la seule source, pour chaque année de revenus : barème, plafond du quotient familial, décote, taux du PFU, prélèvements sociaux, plafonds PER, micro-foncier, déficit foncier et micro-BIC. Ne recopie pas ces chiffres ici.
 
-Vérifié le 18/10/2026 dans OpenFisca, paramètre `impot_revenu.bareme_ir_depuis_1945.bareme`, valeur au 01/01/2025, référence loi n° 2026-103 (loi de finances 2026).
+- Revenus 2026 : plafond du quotient familial, décote et plafonds PER viennent de la presse spécialisée, **à confirmer** sur une source officielle.
+- Prélèvements sociaux : LFSS 2026, art. 12, CSG de 9,2 % à 10,6 %. La hausse vise les revenus du patrimoine dès 2025 et les produits de placement depuis le 01/01/2026, sauf revenus fonciers, plus-values immobilières, assurance-vie et PEL / CEL, qui restent à 17,2 %.
+- LMNP 2025 à 18,6 % : déduit de la règle de la brochure (revenu du patrimoine, absent des exclusions) ; la fiche F2329 ne donne le taux que pour 2026.
 
 ## Option barème pour les revenus du capital (case 2OP)
 
 Globale pour l'année ; abattement de 40 % sur les dividendes seulement au barème ; 6,8 points de CSG déductibles l'année suivante. Intéressante en général si la TMI est de 0 % ou 11 %.
 
-## Plafonds et seuils
+Irrévocable jusqu'aux revenus 2025. À partir des revenus 2026, le contribuable peut y renoncer après coup, dans le délai de réclamation (loi de finances 2026, art. 126 ; CGI, art. 200 A). L'année de départ vient de la presse spécialisée : **à confirmer** sur une source officielle.
+
+## Autres plafonds et seuils
+
+| Dispositif | Revenus 2025 | Revenus 2026 |
+|---|---|---|
+| Dons | 66 % (limite 20 % du revenu imposable) ; 75 % pour l'aide aux personnes en difficulté jusqu'à 2 000 € | inchangé |
+| Frais de scolarité (collège, lycée, supérieur) | réduction de 61 €, 153 €, 183 € | supprimée |
+| Abattement de 10 % sur les pensions | plafond de 4 439 € par foyer | plafond de 1 000 € par foyer, anciennes règles maintenues pour certains retraités non imposables |
+
+Valeurs non revérifiées pour les revenus 2026 :
 
 | Dispositif | Valeur |
 |---|---|
-| Micro-foncier | revenus fonciers bruts ≤ 15 000 €, abattement 30 % |
-| Déficit foncier imputable sur le revenu global | 10 700 € par an ; 21 400 € pour la rénovation énergétique payée de 2023 à 2025 |
-| PER, plafond de déduction des versements 2025 | 10 % des revenus professionnels 2024, au plus 37 094 €, au moins 4 637 € |
 | IFI | patrimoine immobilier net taxable > 1 300 000 € |
 | PEA / PEA-PME | 150 000 € / 225 000 € cumulés ; exonération d'IR après 5 ans |
-| Micro-BIC location meublée longue durée | 50 %, recettes ≤ 77 700 € |
-| Micro-BIC meublé de tourisme classé, chambres d'hôtes | 50 %, recettes ≤ 77 700 € |
-| Micro-BIC meublé de tourisme non classé | 30 %, recettes ≤ 15 000 € |
-| LMNP au réel | amortissements déduits réintégrés dans la plus-value à la revente (cessions depuis le 15/02/2025) |
-| Dons | réduction 66 % (limite 20 % du revenu imposable) ; 75 % pour l'aide aux personnes en difficulté jusqu'à 1 000 € |
 | Emploi à domicile | crédit 50 %, dépenses ≤ 12 000 € (majorations possibles) |
 | Garde d'enfant de moins de 6 ans hors domicile | crédit 50 %, dépenses ≤ 3 500 € par enfant |
 | Service des impôts | 0809 401 401 |
 
+## Règles d'application
+
+- **PER** : le plafond est de 10 % des revenus professionnels de l'année précédente, entre le plancher et le plafond de `baremes.json`. Report des plafonds non utilisés : 5 ans au lieu de 3 pour les versements faits depuis 2026. Versements à partir de 70 ans non déductibles depuis le 01/01/2026.
+- **Micro-foncier et SCPI** : un foyer qui ne détient que des parts de SCPI est exclu du micro-foncier ; il doit aussi louer un bien nu en direct. Avec des SCPI seules, pas de 2044 : le revenu net, diminué des intérêts d'emprunt personnels, va en 4BA (notice 2044 de 2026).
+- **Déficit foncier** : les intérêts d'emprunt ne s'imputent que sur les revenus fonciers des dix années suivantes. Le plafond de 21 400 € suppose un passage de la classe E, F ou G à A, B, C ou D, et ne vaut qu'à hauteur des travaux éligibles (loi de finances 2026, art. 47 ; décret n° 2026-1062).
+- **LMNP au réel** : amortissements déduits réintégrés dans la plus-value à la revente (cessions depuis le 15/02/2025). Pour les exercices clos à partir de 2027, donc hors revenus 2026 : amortissement plafonné à 2,5 % et 10 000 € par an, ou 1,5 % et 5 000 € en meublé de tourisme ; plus de report des amortissements non déduits, sauf les anciens, déductibles jusqu'au 31/12/2036 (loi de finances 2027).
+
 ## À vérifier chaque année
 
 - Loi de finances et LFSS de l'année de déclaration : barème, taux de PS, plafonds, dispositifs créés ou supprimés.
-- Notice de la déclaration 2042 de l'année : intitulé et numéro des cases (2DC, 2TS, 2BH, 2CA, 4BL, 8TK, 4EA…).
-- Dispositifs à date d'échéance : déficit foncier majoré, réductions d'impôt temporaires.
+- Notice de la déclaration 2042 de l'année : intitulé et numéro des cases (2DC, 2TS, 2BH, 2CA, 4BL, 8TK, 4EA…). Celle des revenus 2026 paraît au printemps 2027.
+- Dispositifs à date d'échéance : déficit foncier majoré (31/12/2027), réductions d'impôt temporaires.

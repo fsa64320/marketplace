@@ -33,7 +33,7 @@ Chaque skill renvoie aux autres pour ce qui n'est pas de son ressort.
 
 Le plugin ne code aucune année en dur. Avant tout calcul, chaque skill applique `verification-legislation`, qui :
 
-1. fixe l'année des revenus (document fourni, date du jour, ou question à l'utilisateur) ;
+1. fixe l'année des revenus (document fourni, intention de déclarer ou d'agir, date du jour, ou question à l'utilisateur) ;
 2. vérifie sur les sources officielles (impots.gouv.fr, BOFiP, service-public.fr, Légifrance) les taux, seuils et cases dont la réponse dépend, ainsi que la loi de finances et la LFSS de l'année ;
 3. affiche en tête de réponse une fiche qui donne, pour chaque chiffre, sa valeur, son statut (✅ vérifié, ⚠️ à confirmer, ❌ non vérifié) et sa source.
 
@@ -41,7 +41,44 @@ Sans accès web, les chiffres viennent des valeurs de référence du plugin et s
 
 ## Mise à jour annuelle
 
-Les valeurs de référence sont dans `skills/verification-legislation/references/valeurs-de-reference.md` (actuellement revenus 2025). Quand le skill signale un écart (« Valeurs de référence du plugin à mettre à jour… »), ou après le vote de la loi de finances (janvier) et la parution de la notice 2042 (avril) : mettre le fichier à jour avec sa date de vérification, bumper la version du plugin, ouvrir une PR.
+Les chiffres utilisés par le calcul sont dans `skills/verification-legislation/references/baremes.json`, les règles et autres valeurs dans `valeurs-de-reference.md`, même dossier (actuellement revenus 2025 et 2026). Quand le skill signale un écart (« Valeurs de référence du plugin à mettre à jour… »), ou après le vote de la loi de finances (janvier) et la parution de la notice 2042 (avril) : mettre le fichier à jour avec sa date de vérification, bumper la version du plugin, ouvrir une PR.
+
+Une nouvelle année s'ajoute à `baremes.json` sans toucher aux précédentes, avec un cas de test tiré d'un exemple officiel.
+
+## Script de calcul
+
+`skills/optimisation-fiscale/scripts/calcul_fiscal.py` (bibliothèque standard Python 3.11 ou plus) fait les calculs à la place du modèle. Il ne contient aucun taux.
+
+| Commande | Calcul |
+|---|---|
+| `impot` | barème, plafonnement du quotient familial, décote, tranche marginale |
+| `capital` | PFU ou option barème (2OP), CSG déductible comprise |
+| `per` | économie d'un versement, plafond et limite d'âge compris |
+| `foncier` | micro-foncier ou réel, déficit et report |
+| `meuble` | LMNP au micro-BIC ou au réel |
+| `totaux` | total par case de plusieurs documents, montants illisibles signalés |
+
+Tests, dont les exemples publiés par service-public.gouv.fr et la brochure pratique :
+
+```bash
+cd plugins/assistant-fiscal/skills/optimisation-fiscale/scripts && python3 -m unittest discover -s tests -t .
+```
+
+## Extraction des IFU et relevés SCPI
+
+`skills/analyse-document-fiscal/scripts/extraire_releve.py` lit les cases imprimées dans un PDF qui contient du texte, avec la page et la ligne lue pour chaque montant. Il signale les cases vides, les montants contradictoires et les totaux incohérents. Il distingue les montants du régime réel de ceux du micro-foncier quand le relevé donne les deux.
+
+Il a besoin de `pdftotext` et `pdfimages` (paquet poppler ; `brew install poppler` sur Mac). Sans eux, ou pour un scan, il rend le code 3 et le modèle lit le document à l'œil. Rien n'est envoyé sur le réseau par le script.
+
+Les tests utilisent des documents inventés. Ne mets jamais un vrai relevé dans ce dépôt, qui est public.
+
+```bash
+cd plugins/assistant-fiscal/skills/analyse-document-fiscal/scripts && python3 -m unittest discover -s tests -t .
+```
+
+## Cas types
+
+`evals/` contient des cas inventés avec la réponse attendue, à rejouer après un changement d'`analyse-document-fiscal`.
 
 ## Serveur MCP
 

@@ -1,0 +1,154 @@
+{
+  "2025": {
+    "bareme": [
+      {
+        "jusqu_a": 11600,
+        "taux": "0"
+      },
+      {
+        "jusqu_a": 29579,
+        "taux": "0.11"
+      },
+      {
+        "jusqu_a": 84577,
+        "taux": "0.30"
+      },
+      {
+        "jusqu_a": 181917,
+        "taux": "0.41"
+      },
+      {
+        "jusqu_a": null,
+        "taux": "0.45"
+      }
+    ],
+    "quotient_familial": {
+      "plafond_demi_part": 1807,
+      "plafond_parent_isole_premiere_part": 4262
+    },
+    "decote": {
+      "seul": 897,
+      "couple": 1483,
+      "taux": "0.4525"
+    },
+    "pfu_taux_ir": "0.128",
+    "csg_deductible": "0.068",
+    "abattement_dividendes": "0.40",
+    "prelevements_sociaux": {
+      "dividendes_interets": "0.172",
+      "plus_values_mobilieres": "0.186",
+      "location_meublee": "0.186",
+      "revenus_fonciers": "0.172"
+    },
+    "per": {
+      "plancher": 4637,
+      "plafond": 37094,
+      "annees_report": 3,
+      "age_limite_deduction": null
+    },
+    "micro_foncier": {
+      "plafond": 15000,
+      "abattement": "0.30"
+    },
+    "deficit_foncier": {
+      "plafond": 10700,
+      "plafond_renovation_energetique": 21400
+    },
+    "micro_bic_meuble": {
+      "longue_duree": {
+        "plafond": 77700,
+        "abattement": "0.50"
+      },
+      "tourisme_classe": {
+        "plafond": 77700,
+        "abattement": "0.50"
+      },
+      "tourisme_non_classe": {
+        "plafond": 15000,
+        "abattement": "0.30"
+      }
+    },
+    "verifie_le": "2026-12-31",
+    "sources": [
+      "impots.gouv.fr, brochure pratique 2026, calcul de l'impôt (barème, quotient familial, décote)",
+      "impots.gouv.fr, brochure pratique 2026, nouveautés (prélèvements sociaux, déficit foncier, micro-BIC)",
+      "legifiscal.fr (plafonds PER, source non officielle)"
+    ]
+  },
+  "2026": {
+    "bareme": [
+      {
+        "jusqu_a": 11855,
+        "taux": "0"
+      },
+      {
+        "jusqu_a": 30230,
+        "taux": "0.11"
+      },
+      {
+        "jusqu_a": 86438,
+        "taux": "0.30"
+      },
+      {
+        "jusqu_a": 185919,
+        "taux": "0.41"
+      },
+      {
+        "jusqu_a": null,
+        "taux": "0.45"
+      }
+    ],
+    "quotient_familial": {
+      "plafond_demi_part": 1847,
+      "plafond_parent_isole_premiere_part": 4356
+    },
+    "decote": {
+      "seul": 915,
+      "couple": 1513,
+      "taux": "0.4525"
+    },
+    "pfu_taux_ir": "0.128",
+    "csg_deductible": "0.068",
+    "abattement_dividendes": "0.40",
+    "prelevements_sociaux": {
+      "dividendes_interets": "0.186",
+      "plus_values_mobilieres": "0.186",
+      "location_meublee": "0.186",
+      "revenus_fonciers": "0.172"
+    },
+    "per": {
+      "plancher": 4710,
+      "plafond": 37680,
+      "annees_report": 5,
+      "age_limite_deduction": 70
+    },
+    "micro_foncier": {
+      "plafond": 15000,
+      "abattement": "0.30"
+    },
+    "deficit_foncier": {
+      "plafond": 10700,
+      "plafond_renovation_energetique": 21400
+    },
+    "micro_bic_meuble": {
+      "longue_duree": {
+        "plafond": 83600,
+        "abattement": "0.50"
+      },
+      "tourisme_classe": {
+        "plafond": 83600,
+        "abattement": "0.50"
+      },
+      "tourisme_non_classe": {
+        "plafond": 15000,
+        "abattement": "0.30"
+      }
+    },
+    "verifie_le": "2026-12-31",
+    "sources": [
+      "economie.gouv.fr, ce qui change au 1er janvier 2027 (barème, loi n° 2026-1330)",
+      "service-public.gouv.fr, F2329 (prélèvements sociaux), F32744 (micro-BIC), A18841 (PER)",
+      "presse spécialisée, à confirmer : quotient familial, décote (legifiscal.fr, strategie-fiscale.fr), plafonds PER (legifiscal.fr)"
+    ]
+  }
+}
