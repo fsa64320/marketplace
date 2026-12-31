@@ -24,7 +24,7 @@ claude plugin install cse-totalenergies@sales-marketplace
 
 Les deux sites utilisent le même logiciel (ACL) : mêmes menus, même espace privé. Le plugin ne contient aucun script et aucune donnée personnelle : les skills disent à l'agent où lire et comment présenter le résultat, et les chiffres sont relus sur les sites à chaque demande. Le fichier `skills/naviguer-cse-csec/references/plan-des-sites.md` recense les rubriques et leurs adresses.
 
-L'accès à l'espace privé passe par Claude in Chrome (sinon le navigateur intégré, sinon le plugin `navigateur-web`), dans la session que l'utilisateur a lui-même ouverte.
+L'accès à l'espace privé passe par Claude in Chrome (sinon le navigateur intégré), dans la session que l'utilisateur a lui-même ouverte.
 
 ## Sécurité
 
