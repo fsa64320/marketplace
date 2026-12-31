@@ -39,6 +39,7 @@ python3 scripts/valider.py --base origin/main
 python3 scripts/catalogue.py --check
 claude plugin validate . --strict && claude plugin validate plugins/<plugin> --strict
 python3 plugins/ai-builder/skills/skill-builder/scripts/lint_skill.py plugins/<plugin>/skills/<skill>
+python3 scripts/analyser_skills.py <plugin>
 uvx ruff check . && uvx ruff format --check .
 uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts
 ```

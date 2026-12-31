@@ -12,7 +12,7 @@ Le dépôt est public (pour servir la page GitHub Pages du catalogue) et **en fr
 
 ### Flux
 
-`main` ne reçoit **aucun push direct** : branche `type/description-courte` → PR → CI verte → merge en **squash** par Frederick, ou par Claude uniquement sur sa demande explicite. GitHub l'impose par le ruleset « Protection de main » (Settings > Rules > Rulesets) : PR obligatoire, merge en squash seul, les quatre jobs de `valider.yml` verts, ni force-push ni suppression, sans contournement possible, même pour Frederick. Les hooks locaux (`.githooks/pre-push`, hook de `.claude/settings.json`) refusent le push plus tôt, avec le bon message. Les signatures de commits sont diagnostiquées sur chaque PR, sans bloquer.
+`main` ne reçoit **aucun push direct** : branche `type/description-courte` → PR → CI verte → merge en **squash** par Frederick, ou par Claude uniquement sur sa demande explicite. GitHub l'impose par le ruleset « Protection de main » (Settings > Rules > Rulesets) : PR obligatoire, merge en squash seul, les quatre jobs exigés de `valider.yml` verts, ni force-push ni suppression, sans contournement possible, même pour Frederick. Les hooks locaux (`.githooks/pre-push`, hook de `.claude/settings.json`) refusent le push plus tôt, avec le bon message. Les signatures de commits sont diagnostiquées sur chaque PR, sans bloquer.
 
 Sécurité du dépôt public : détection de secrets avec blocage au push, alertes Dependabot, mises à jour mensuelles des actions des workflows (`.github/dependabot.yml`), approbation exigée pour les workflows de toute PR externe, jeton des workflows en lecture seule. Aucun secret ne va dans le dépôt ni dans son historique : il est public.
 
@@ -29,9 +29,12 @@ python3 scripts/valider.py --base origin/main
 python3 scripts/catalogue.py --check
 claude plugin validate . --strict && claude plugin validate plugins/<plugin> --strict
 python3 plugins/ai-builder/skills/skill-builder/scripts/lint_skill.py plugins/<plugin>/skills/<skill>
+python3 scripts/analyser_skills.py <plugin>
 uvx ruff check . && uvx ruff format --check .
 uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts
 ```
+
+`analyser_skills.py` lance [SkillSpector](https://github.com/NVIDIA/skillspector) (analyse de sécurité statique, version épinglée) sur chaque skill et échoue au moindre constat. Il interroge OSV.dev pour les dépendances : sans accès réseau à ce service, il signale « SC4 fallback active ». Un constat se corrige ; un faux positif relu à la main s'écarte dans `.github/skillspector/<plugin>--<skill>.yaml` (règle limitée à un fichier et, quand c'est possible, au texte exact, avec sa raison). Sur une PR, la CI publie les règles déclenchées (à traiter et écartées) dans un commentaire unique, mis à jour à chaque push. Son job ne bloque le merge que s'il figure parmi les vérifications exigées par le ruleset.
 
 Créer un plugin ou un composant (applique `templates/plugin/` et régénère le tableau du README) :
 
@@ -52,7 +55,7 @@ export HOME=$(mktemp -d) CLAUDE_CONFIG_DIR=$HOME/.claude
 claude plugin marketplace add ./ && claude plugin install <plugin>@sales-marketplace
 ```
 
-CI : `.github/workflows/valider.yml` (structure et versions, `claude plugin validate`, `lint_skill.py`, ruff, bandit), `signatures.yml` (consultatif) et `pages.yml` (publie la page du catalogue sur GitHub Pages après chaque merge sur `main`).
+CI : `.github/workflows/valider.yml` (structure et versions, `claude plugin validate`, `lint_skill.py`, ruff, bandit, SkillSpector), `signatures.yml` (consultatif) et `pages.yml` (publie la page du catalogue sur GitHub Pages après chaque merge sur `main`).
 
 ## Modèle de plugin
 

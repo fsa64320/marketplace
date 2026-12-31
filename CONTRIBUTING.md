@@ -16,7 +16,7 @@ gh pr create --base main
 
 La CI tourne sur la PR ; une fois verte, on merge en **squash** (le titre de la PR devient le commit de `main`). Une PR = un sujet.
 
-`main` est protégée par le ruleset « Protection de main » : PR obligatoire, merge en squash seul, CI verte (les quatre jobs de `valider.yml`), ni force-push ni suppression, sans contournement. Le hook `pre-push` refuse le push plus tôt, en local. Un cas exceptionnel passe par la désactivation temporaire du ruleset dans Settings > Rules, pas par `AUTORISER_PUSH_MAIN`.
+`main` est protégée par le ruleset « Protection de main » : PR obligatoire, merge en squash seul, CI verte (les quatre jobs exigés de `valider.yml`), ni force-push ni suppression, sans contournement. Le hook `pre-push` refuse le push plus tôt, en local. Un cas exceptionnel passe par la désactivation temporaire du ruleset dans Settings > Rules, pas par `AUTORISER_PUSH_MAIN`.
 
 ## Portes à lancer avant de pousser
 
@@ -27,6 +27,7 @@ python3 scripts/valider.py --base origin/main
 python3 scripts/catalogue.py --check
 claude plugin validate . --strict
 python3 plugins/ai-builder/skills/skill-builder/scripts/lint_skill.py plugins/<plugin>/skills/<skill>
+python3 scripts/analyser_skills.py <plugin>
 uvx ruff check . && uvx ruff format --check .
 uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts
 ```

@@ -1,0 +1,18 @@
+# Faux positifs relus à la main. Une règle vise un fichier et, quand c'est possible, le texte exact.
+version: 2
+rules:
+  - id: PE3
+    path: assets/hook-guard.py
+    message: '*.env"*'
+    reason: "Gabarit de hook qui PROTÈGE les fichiers .env : il refuse leur écriture, il ne les lit pas."
+  - id: PE3
+    path: assets/hook-guard.py
+    message: '*.env.local"*'
+    reason: "Gabarit de hook qui PROTÈGE les fichiers .env : il refuse leur écriture, il ne les lit pas."
+  - id: LP3
+    path: SKILL.md
+    reason: "Le gabarit lit CLAUDE_PROJECT_DIR pour borner les chemins qu'il protège."
+  - id: PE1
+    path: references/security.md
+    message: '*escalate privilege*'
+    reason: "Question de relecture : « le hook élève-t-il ses privilèges ? »."
