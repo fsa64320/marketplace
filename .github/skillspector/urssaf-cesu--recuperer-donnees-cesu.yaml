@@ -4,3 +4,7 @@ rules:
   - id: LP3
     path: SKILL.md
     reason: "Le script du skill lit les fichiers que l'utilisateur désigne ; pas d'allowed-tools, qui accorderait des permissions sans confirmation."
+  - id: E1
+    path: scripts/tests/test_extraire_cesu.py
+    message: '*cookie: a=b*'
+    reason: "Commande cURL fictive donnée à l'analyseur de texte ; rien n'est envoyé."

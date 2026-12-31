@@ -115,6 +115,10 @@ jobs:
         working-directory: plugins/anki-deck-builder/skills/creer-deck-anki
         run: uv run --frozen --project scripts python -m unittest discover -s scripts/tests -t scripts
 
+      - name: Tests du gabarit de hook
+        working-directory: plugins/ai-builder/skills/hooks-builder/scripts
+        run: python3 -m unittest discover -s tests -t .
+
       - name: bandit
         run: uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts
 

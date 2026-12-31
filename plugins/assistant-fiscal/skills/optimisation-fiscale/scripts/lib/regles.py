@@ -144,7 +144,11 @@ def base_micro(recettes: Decimal, regle: dict) -> Decimal | None:
 def totaliser(lignes: list[dict]) -> dict[str, dict]:
     """Total par case ; un montant null (illisible) rend la case incomplète au lieu de valoir zéro."""
     cases: dict[str, dict] = {}
+    if not isinstance(lignes, list):
+        raise ErreurSaisie("le fichier doit contenir une liste de lignes")
     for ligne in lignes:
+        if not isinstance(ligne, dict) or not {"document", "case", "montant"} <= ligne.keys():
+            raise ErreurSaisie(f"ligne sans « document », « case » ou « montant » : {ligne!r}")
         case = cases.setdefault(ligne["case"].upper(), {"total": ZERO, "detail": [], "incomplet": False})
         montant = ligne["montant"]
         if montant is None:

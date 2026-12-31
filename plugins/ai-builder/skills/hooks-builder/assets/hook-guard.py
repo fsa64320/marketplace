@@ -41,12 +41,15 @@ def classify(path, root):
     """
     if not path:
         return None
-    resolved = os.path.normpath(os.path.join(root, path))
-    if not resolved.startswith(os.path.normpath(root) + os.sep):
-        return "resolves outside the project root"
-    relative = os.path.relpath(resolved, root).replace(os.sep, "/")
-    if any(relative == p or relative.startswith(p) for p in PROTECTED):
-        return "is protected by policy"
+    # Judge both the name as written and where its symlinks lead: either can be protected.
+    for resolve in (os.path.normpath, os.path.realpath):
+        base = resolve(root)
+        target = resolve(os.path.join(base, path))
+        if not target.startswith(base + os.sep):
+            return "resolves outside the project root"
+        relative = os.path.relpath(target, base).replace(os.sep, "/")
+        if any(relative == p or relative.startswith(p) for p in PROTECTED):
+            return "is protected by policy"
     return None
 
 

@@ -42,6 +42,14 @@ class Tableau(unittest.TestCase):
         self.assertIn("netTYPO", erreur.getvalue())
 
 
+class Curl(unittest.TestCase):
+    def test_chaines_ansi_c_de_la_copie_curl(self):
+        commande = r"""curl 'https://cesu.urssaf.fr/x' -H $'cookie: a=b\u0021c' --data-raw $'{"n":"l\'\u00e9"}'"""
+        requete = c.lire_curl(commande)
+        self.assertEqual(requete["entetes"], {"cookie": "a=b!c"})
+        self.assertEqual(requete["corps"], '{"n":"l\'é"}')
+
+
 class Redirection(unittest.TestCase):
     def test_cookie_jamais_envoye_a_un_autre_hote(self):
         recus = []

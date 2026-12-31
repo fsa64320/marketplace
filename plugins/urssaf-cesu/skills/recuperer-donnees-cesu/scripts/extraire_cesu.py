@@ -65,9 +65,27 @@ OPTIONS_A_VALEUR = {
 }
 
 
+# La copie cURL écrit $'…' (chaîne ANSI-C de bash) quand la valeur contient « ! », une apostrophe ou un accent.
+CHAINE_ANSI = re.compile(r"\$'((?:[^'\\]|\\.)*)'", re.S)
+ECHAPPEMENT = re.compile(r"\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)", re.S)
+
+
+def decoder_echappement(trouve: re.Match) -> str:
+    code = trouve[1]
+    if len(code) > 1:
+        return chr(int(code[1:], 16))
+    return {"n": "\n", "r": "\r", "t": "\t"}.get(code, code)
+
+
+def decoder_chaine_ansi(trouve: re.Match) -> str:
+    """$'…' réécrit en chaîne que shlex sait lire ; les paires UTF-16 (emoji) sont recollées."""
+    texte = ECHAPPEMENT.sub(decoder_echappement, trouve[1])
+    return shlex.quote(texte.encode("utf-16", "surrogatepass").decode("utf-16", "replace"))
+
+
 def lire_curl(texte: str) -> dict:
     """Décompose une commande « Copier en cURL (bash) » : url, méthode, en-têtes, corps."""
-    jetons = shlex.split(texte.replace("\\\n", " "))
+    jetons = shlex.split(CHAINE_ANSI.sub(decoder_chaine_ansi, texte.replace("\\\n", " ")))
     requete = {"url": "", "methode": "", "entetes": {}, "corps": None}
     i = 1
     while i < len(jetons):

@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import re
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -17,8 +18,11 @@ LIMITES = (
 
 
 def nombre(texte: str) -> Decimal:
+    compact = texte.replace(" ", "").replace("\u202f", "").replace("\xa0", "")
+    if re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", compact):
+        raise argparse.ArgumentTypeError(f"point ambigu : {texte} ; écrire les milliers sans point")
     try:
-        valeur = Decimal(texte.replace(" ", "").replace("\u202f", "").replace("\xa0", "").replace(",", "."))
+        valeur = Decimal(compact.replace(",", "."))
     except InvalidOperation:
         raise argparse.ArgumentTypeError(f"nombre invalide : {texte}") from None
     if not valeur.is_finite() or valeur < 0:

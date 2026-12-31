@@ -196,7 +196,7 @@ def afficher(retenus: list[Releve], vides: list[str], alertes: list[str]) -> Non
 def ecrire_json(chemin: Path, document: str, retenus: list[Releve]) -> None:
     """Ajoute les montants à la liste que lit « calcul_fiscal.py totaux », en remplaçant ce document."""
     anciens = json.loads(chemin.read_text(encoding="utf-8")) if chemin.exists() else []
-    lignes = [ligne for ligne in anciens if ligne["document"] != document]
+    lignes = [ligne for ligne in anciens if ligne.get("document") != document]
     lignes += [
         {"document": document, **asdict(r), "montant": None if r.montant is None else float(r.montant)} for r in retenus
     ]

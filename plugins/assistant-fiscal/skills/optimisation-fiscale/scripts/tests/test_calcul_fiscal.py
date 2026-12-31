@@ -1,5 +1,6 @@
 """Tests du calcul fiscal. Lancer depuis scripts/ : python3 -m unittest discover -s tests -t ."""
 
+import argparse
 import json
 import subprocess
 import sys
@@ -8,7 +9,7 @@ import unittest
 from decimal import Decimal as D
 from pathlib import Path
 
-from calcul_fiscal import BAREMES
+from calcul_fiscal import BAREMES, nombre
 from lib import regles as r
 
 SCRIPT = Path(__file__).resolve().parents[1] / "calcul_fiscal.py"
@@ -99,6 +100,19 @@ class Regles(unittest.TestCase):
                 r.calculer_impot(menage, V2025)
         with self.assertRaises(r.ErreurSaisie):
             r.charger_annee(BAREMES, "2019")
+
+
+class Saisie(unittest.TestCase):
+    def test_point_suivi_de_trois_chiffres_refuse(self):
+        for texte in ("45.000", "1.234.567"):
+            with self.subTest(texte=texte), self.assertRaises(argparse.ArgumentTypeError):
+                nombre(texte)
+        self.assertEqual((nombre("45 000"), nombre("4000.50"), nombre("0,125")), (45000, D("4000.50"), D("0.125")))
+
+    def test_ligne_incomplete_de_totaux(self):
+        for lignes in ([{"montant": 1}], [{"case": "2DC", "montant": 1}], ["2DC"], {"case": "2DC"}):
+            with self.subTest(lignes=lignes), self.assertRaises(r.ErreurSaisie):
+                r.totaliser(lignes)
 
 
 class LigneDeCommande(unittest.TestCase):
