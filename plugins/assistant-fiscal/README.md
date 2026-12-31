@@ -64,6 +64,18 @@ Tests, dont les exemples publiés par service-public.gouv.fr et la brochure prat
 cd plugins/assistant-fiscal/skills/optimisation-fiscale/scripts && python3 -m unittest discover -s tests -t .
 ```
 
+## Extraction des IFU et relevés SCPI
+
+`skills/analyse-document-fiscal/scripts/extraire_releve.py` lit les cases imprimées dans un PDF qui contient du texte, avec la page et la ligne lue pour chaque montant. Il signale les cases vides, les montants contradictoires et les totaux incohérents. Il distingue les montants du régime réel de ceux du micro-foncier quand le relevé donne les deux.
+
+Il a besoin de `pdftotext` et `pdfimages` (paquet poppler ; `brew install poppler` sur Mac). Sans eux, ou pour un scan, il rend le code 3 et le modèle lit le document à l'œil. Rien n'est envoyé sur le réseau par le script.
+
+Les tests utilisent des documents inventés. Ne mets jamais un vrai relevé dans ce dépôt, qui est public.
+
+```bash
+cd plugins/assistant-fiscal/skills/analyse-document-fiscal/scripts && python3 -m unittest discover -s tests -t .
+```
+
 ## Serveur MCP
 
 `.mcp.json` déclare le serveur MCP public de BENSAID Avocats (`https://outils.bensaid-avocats.fr/mcp`), gratuit, sans authentification, en lecture seule. `verification-legislation` l'utilise à son étape 7 :

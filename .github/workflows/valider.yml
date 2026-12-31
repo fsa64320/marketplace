@@ -99,6 +99,10 @@ jobs:
       - name: ruff format
         run: uvx ruff format --check .
 
+      - name: Tests de l'extraction des relevés fiscaux
+        working-directory: plugins/assistant-fiscal/skills/analyse-document-fiscal/scripts
+        run: python3 -m unittest discover -s tests -t .
+
       - name: Tests du calcul fiscal
         working-directory: plugins/assistant-fiscal/skills/optimisation-fiscale/scripts
         run: python3 -m unittest discover -s tests -t .
