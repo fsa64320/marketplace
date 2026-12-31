@@ -36,7 +36,7 @@ CSEC.
    - page publique (actualités, règlement, plafonds, catalogue) : `WebFetch` suffit ;
    - espace privé et tout ce qui dépend du compte : navigateur de l'utilisateur, déjà
      connecté. Prends Claude in Chrome (outils `mcp__claude-in-chrome__*`), sinon le
-     navigateur intégré, sinon le plugin `navigateur-web`.
+     navigateur intégré.
 
 3. Ouvre un onglet neuf, charge la page, puis lis-la avec le lecteur de texte du
    navigateur (`get_page_text`). Pour trouver l'adresse d'une rubrique, lis l'arbre de la
