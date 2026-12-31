@@ -34,7 +34,7 @@ uvx ruff check . && uvx ruff format --check .
 uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts
 ```
 
-`analyser_skills.py` lance [SkillSpector](https://github.com/NVIDIA/skillspector) (analyse de sécurité statique, version épinglée) sur chaque skill et échoue au moindre constat. Il interroge OSV.dev pour les dépendances : sans accès réseau à ce service, il signale « SC4 fallback active ». Un constat se corrige ; un faux positif relu à la main s'écarte dans `.github/skillspector/<plugin>--<skill>.yaml` (règle limitée à un fichier et, quand c'est possible, au texte exact, avec sa raison). Son job ne bloque le merge que s'il figure parmi les vérifications exigées par le ruleset.
+`analyser_skills.py` lance [SkillSpector](https://github.com/NVIDIA/skillspector) (analyse de sécurité statique, version épinglée) sur chaque skill et échoue au moindre constat. Il interroge OSV.dev pour les dépendances : sans accès réseau à ce service, il signale « SC4 fallback active ». Un constat se corrige ; un faux positif relu à la main s'écarte dans `.github/skillspector/<plugin>--<skill>.yaml` (règle limitée à un fichier et, quand c'est possible, au texte exact, avec sa raison). Sur une PR, la CI publie les règles déclenchées (à traiter et écartées) dans un commentaire unique, mis à jour à chaque push. Son job ne bloque le merge que s'il figure parmi les vérifications exigées par le ruleset.
 
 Créer un plugin ou un composant (applique `templates/plugin/` et régénère le tableau du README) :
 

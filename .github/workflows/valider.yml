@@ -113,6 +113,8 @@ jobs:
   securite-skills:
     name: Sécurité des skills (SkillSpector)
     runs-on: ubuntu-latest
+    outputs:
+      commentaire: ${{ steps.commentaire.outputs.base64 }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -122,4 +124,42 @@ jobs:
 
       # Analyse statique (sans clé d'API) ; tout constat fait échouer le job.
       - name: SkillSpector sur chaque skill
-        run: python3 scripts/analyser_skills.py
+        run: python3 scripts/analyser_skills.py --commentaire "$RUNNER_TEMP/skillspector.md"
+
+      - name: Transmettre le commentaire
+        id: commentaire
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/skillspector.md" ]; then
+            echo "base64=$(base64 -w0 "$RUNNER_TEMP/skillspector.md")" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Job à part : lui seul peut écrire sur la PR, et il n'exécute aucun fichier du dépôt.
+  # Une PR venue d'un fork n'a qu'un jeton en lecture : le résultat reste dans le job.
+  commentaire-skills:
+    name: Commentaire SkillSpector
+    needs: securite-skills
+    if: >-
+      always() && github.event_name == 'pull_request'
+      && !github.event.pull_request.head.repo.fork
+      && needs.securite-skills.outputs.commentaire != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Publier ou mettre à jour le commentaire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTAIRE: ${{ needs.securite-skills.outputs.commentaire }}
+          DEPOT: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "$COMMENTAIRE" | base64 -d > commentaire.md
+          existant=$(gh api --paginate "repos/$DEPOT/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- skillspector -->"))) | .id' \
+            | head -n 1)
+          if [ -n "$existant" ]; then
+            gh api -X PATCH "repos/$DEPOT/issues/comments/$existant" -F body=@commentaire.md --silent
+          else
+            gh api -X POST "repos/$DEPOT/issues/$PR/comments" -F body=@commentaire.md --silent
+          fi
