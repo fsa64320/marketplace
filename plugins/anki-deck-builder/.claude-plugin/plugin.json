@@ -1,6 +1,6 @@
 {
   "name": "anki-deck-builder",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Construit des decks Anki (.apkg) sur n'importe quel thème, à partir du web ou de fichiers fournis, avec voix neuronale naturelle pour les langues",
   "author": {
     "name": "Frederick",

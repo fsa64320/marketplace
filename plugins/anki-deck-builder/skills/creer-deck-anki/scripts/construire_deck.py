@@ -31,10 +31,10 @@ import genanki
 import truststore
 
 CSS = (Path(__file__).resolve().parent / "carte.css").read_text(encoding="utf-8")
-SLUG_RE = re.compile(r"[^a-z0-9]+")
 CLOZE_RE = re.compile(r"\{\{c\d+::")
 CONCURRENCE_TTS = 5
 ESSAIS_TTS = 4
+DEBIT = "-10%"
 
 # Champs de chaque modèle : (nom du champ, obligatoire)
 CHAMPS = {
@@ -161,19 +161,19 @@ def texte_a_prononcer(carte: dict, champ: str) -> str:
     return re.sub(r"<[^>]+>", "", texte).replace("～", "").replace("~", "").strip()
 
 
-def nom_audio(voix: str, texte: str) -> str:
-    return f"adb_{hashlib.sha256(f'{voix}|{texte}'.encode()).hexdigest()[:16]}.mp3"
+def nom_audio(voix: str, debit: str, texte: str) -> str:
+    return f"adb_{hashlib.sha256(f'{voix}|{debit}|{texte}'.encode()).hexdigest()[:16]}.mp3"
 
 
 def preparer_audio(spec: Spec) -> dict:
     """Retourne {(rang, champ): (texte, nom_fichier)} pour chaque texte à prononcer."""
-    voix = spec.langue["voix"]
+    voix, debit = spec.langue["voix"], spec.langue.get("debit", DEBIT)
     plan = {}
     for rang, carte in enumerate(spec.cartes):
         for champ in ("terme", "exemple"):
             texte = texte_a_prononcer(carte, champ)
             if texte:
-                plan[(rang, champ)] = (texte, nom_audio(voix, texte))
+                plan[(rang, champ)] = (texte, nom_audio(voix, debit, texte))
     return plan
 
 
@@ -181,15 +181,18 @@ async def _synthetiser(texte: str, chemin: Path, langue: dict, verrou: asyncio.S
     if chemin.exists() and chemin.stat().st_size > 0:
         return
     derniere = None
+    partiel = chemin.with_suffix(".part")  # le cache ne reçoit qu'un fichier complet
     async with verrou:
         for _ in range(ESSAIS_TTS):
             try:
-                await edge_tts.Communicate(texte, langue["voix"], rate=langue.get("debit", "-10%")).save(str(chemin))
-                if chemin.stat().st_size > 0:
+                await edge_tts.Communicate(texte, langue["voix"], rate=langue.get("debit", DEBIT)).save(str(partiel))
+                if partiel.stat().st_size > 0:
+                    partiel.replace(chemin)
                     return
             except Exception as exc:  # erreurs réseau variées d'aiohttp et d'edge-tts
                 derniere = exc
             await asyncio.sleep(2)
+    partiel.unlink(missing_ok=True)
     raise VoixInjoignable(f"« {texte} » : {derniere}")
 
 
@@ -304,14 +307,21 @@ def construire_modele(spec: Spec, avec_audio: bool) -> genanki.Model:
 
 
 def valeurs_note(spec: Spec, rang: int, carte: dict, audio: dict) -> list:
-    valeurs = [str(carte.get(nom, "")) for nom, _ in CHAMPS[spec.modele]]
+    valeurs = ["" if carte.get(nom) is None else str(carte[nom]) for nom, _ in CHAMPS[spec.modele]]
     if spec.modele == "langue" and audio is not None:
         valeurs += [f"[sound:{audio[(rang, c)]}]" if (rang, c) in audio else "" for c in ("terme", "exemple")]
     return valeurs
 
 
+def mots(texte: str) -> list:
+    """Suites de lettres, chiffres et signes combinants, quelle que soit l'écriture."""
+    normal = unicodedata.normalize("NFC", texte.lower())
+    return "".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in normal).split()
+
+
 def tags_carte(spec: Spec, carte: dict) -> list:
-    return [SLUG_RE.sub("_", t.lower()).strip("_") for t in [*spec.tags, *carte.get("tags", [])] if t]
+    tags = ["_".join(mots(t)) for t in [*spec.tags, *(carte.get("tags") or [])] if t]
+    return [t for t in tags if t]
 
 
 def construire_paquet(spec: Spec, audio, dossier_audio: Path) -> tuple:
@@ -321,7 +331,8 @@ def construire_paquet(spec: Spec, audio, dossier_audio: Path) -> tuple:
         nom_deck = f"{spec.titre}::{carte['sous_deck']}" if carte.get("sous_deck") else spec.titre
         deck = decks.setdefault(nom_deck, genanki.Deck(identifiant("deck", nom_deck), nom_deck))
         valeurs = valeurs_note(spec, rang, carte, audio)
-        guid = genanki.guid_for(spec.titre, spec.modele, valeurs[0], valeurs[1] if spec.modele != "trous" else "")
+        # Le premier champ seul identifie la note. Le "" garde les identifiants des notes à second champ vide.
+        guid = genanki.guid_for(spec.titre, spec.modele, valeurs[0], "")
         deck.add_note(genanki.Note(model=modele, fields=valeurs, tags=tags_carte(spec, carte), guid=guid))
     paquet = genanki.Package(list(decks.values()))
     if audio:
@@ -340,8 +351,9 @@ def nombre_cartes(spec: Spec) -> int:
 
 
 def nom_fichier(titre: str) -> str:
-    ascii_ = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
-    return SLUG_RE.sub("-", ascii_.lower()).strip("-") or "deck"
+    # Seules les lettres latines perdent leur accent : ailleurs la marque change le mot (が n'est pas か).
+    sans_accent = re.sub(r"(?<=[a-z])[\u0300-\u036f]+", "", unicodedata.normalize("NFKD", titre.lower()))
+    return "-".join(mots(sans_accent)) or "deck"
 
 
 # ---------------------------------------------------------------- commande

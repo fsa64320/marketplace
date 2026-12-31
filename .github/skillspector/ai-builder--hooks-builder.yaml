@@ -16,3 +16,19 @@ rules:
     path: references/security.md
     message: '*escalate privilege*'
     reason: "Question de relecture : « le hook élève-t-il ses privilèges ? »."
+  - id: PE3
+    path: scripts/tests/test_hook_guard.py
+    message: '*.env"*'
+    reason: "Test du gabarit : il vérifie que l'écriture des fichiers .env est refusée, dans un dossier temporaire."
+  - id: PE3
+    path: scripts/tests/test_hook_guard.py
+    message: '*.env.local"*'
+    reason: "Test du gabarit : il vérifie que l'écriture des fichiers .env est refusée, dans un dossier temporaire."
+  - id: AST3
+    path: scripts/tests/test_hook_guard.py
+    message: '*module_from_spec(spec)*'
+    reason: "Le test charge le gabarit voisin, dont le nom avec tiret interdit un import ordinaire."
+  - id: AST3
+    path: scripts/tests/test_hook_guard.py
+    message: '*exec_module(garde)*'
+    reason: "Le test charge le gabarit voisin, dont le nom avec tiret interdit un import ordinaire."

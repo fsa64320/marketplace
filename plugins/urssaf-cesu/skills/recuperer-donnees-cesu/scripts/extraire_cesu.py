@@ -15,7 +15,8 @@ Trois commandes, dans l'ordre d'usage :
                 python3 extraire_cesu.py tableau --fichier reponse.json \\
                   --champ employe=salarie.prenom,salarie.nom --champ periode=periode \\
                   --champ brut=salaireBrut --champ net=salaireNet \\
-                  --champ patronal=cotisationsPatronales --champ salarial=cotisationsSalariales
+                  --champ patronal=cotisationsPatronales --champ salarial=cotisationsSalariales \\
+                  --periode 2025
 
 Le script ne devine aucun champ : il extrait, masque et met en forme. Le choix des
 correspondances revient à l'agent, après lecture de l'inventaire.
@@ -64,9 +65,27 @@ OPTIONS_A_VALEUR = {
 }
 
 
+# La copie cURL écrit $'…' (chaîne ANSI-C de bash) quand la valeur contient « ! », une apostrophe ou un accent.
+CHAINE_ANSI = re.compile(r"\$'((?:[^'\\]|\\.)*)'", re.S)
+ECHAPPEMENT = re.compile(r"\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)", re.S)
+
+
+def decoder_echappement(trouve: re.Match) -> str:
+    code = trouve[1]
+    if len(code) > 1:
+        return chr(int(code[1:], 16))
+    return {"n": "\n", "r": "\r", "t": "\t"}.get(code, code)
+
+
+def decoder_chaine_ansi(trouve: re.Match) -> str:
+    """$'…' réécrit en chaîne que shlex sait lire ; les paires UTF-16 (emoji) sont recollées."""
+    texte = ECHAPPEMENT.sub(decoder_echappement, trouve[1])
+    return shlex.quote(texte.encode("utf-16", "surrogatepass").decode("utf-16", "replace"))
+
+
 def lire_curl(texte: str) -> dict:
     """Décompose une commande « Copier en cURL (bash) » : url, méthode, en-têtes, corps."""
-    jetons = shlex.split(texte.replace("\\\n", " "))
+    jetons = shlex.split(CHAINE_ANSI.sub(decoder_chaine_ansi, texte.replace("\\\n", " ")))
     requete = {"url": "", "methode": "", "entetes": {}, "corps": None}
     i = 1
     while i < len(jetons):
@@ -103,12 +122,20 @@ def verifier_url(url: str) -> None:
         quitter(f"l'hôte {hote or '(vide)'} n'est pas un domaine urssaf.fr : la session n'y sera pas envoyée.")
 
 
+class RedirectionVerifiee(urllib.request.HTTPRedirectHandler):
+    """urllib renvoie le cookie à la cible d'une redirection : chaque cible passe le même contrôle que l'URL."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        verifier_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def envoyer(requete: dict) -> bytes:
     entetes = {k: v for k, v in requete["entetes"].items() if k.lower() not in ("accept-encoding", "content-length")}
     corps = requete["corps"].encode("utf-8") if requete["corps"] is not None else None
     demande = urllib.request.Request(requete["url"], data=corps, headers=entetes, method=requete["methode"])
     try:
-        with urllib.request.build_opener().open(demande, timeout=30) as reponse:
+        with urllib.request.build_opener(RedirectionVerifiee).open(demande, timeout=30) as reponse:
             return reponse.read()
     except urllib.error.HTTPError as erreur:
         if erreur.code in (401, 403):
@@ -267,6 +294,28 @@ def euros(v: float) -> str:
     return f"{v:,.2f} €".replace(",", " ").replace(".", ",")
 
 
+def verifier_champs(champs: dict[str, list[str]], liste: list[dict]) -> None:
+    """Un champ mal tapé vaudrait 0 partout sans prévenir."""
+    connus = {cle for fiche in liste for cle in fiche}
+    inconnus = [cle for cles in champs.values() for cle in cles if cle not in connus]
+    if inconnus:
+        quitter(f"champ absent de toutes les fiches : {', '.join(inconnus)}. Revoir avec « inventaire ».")
+
+
+def dans_la_periode(r: dict, voulue: str) -> bool:
+    return f"{r['annee']}-{r['mois']:02d}".startswith(voulue)
+
+
+def filtrer(lignes: list[dict], voulue: str | None) -> list[dict]:
+    if not voulue:
+        return lignes
+    if not re.fullmatch(r"\d{4}(-(0[1-9]|1[0-2]))?", voulue):
+        quitter(f"--periode {voulue} : attendu AAAA ou AAAA-MM.")
+    if any(not r["annee"] for r in lignes):
+        quitter("des fiches n'ont pas de période lisible : revoir --champ periode (ou mois et annee).")
+    return [r for r in lignes if dans_la_periode(r, voulue)]
+
+
 def cellules(r: dict, gras: bool = False) -> str:
     cout = r["brut"] + r["patronal"]
     montants = [r["brut"], r["net"], r["patronal"], r["salarial"], cout]
@@ -276,10 +325,11 @@ def cellules(r: dict, gras: bool = False) -> str:
 def cmd_tableau(args: argparse.Namespace) -> None:
     champs = lire_champs(args.champ)
     _, liste = fiches(lire_json(args.fichier), args.liste)
+    verifier_champs(champs, liste)
     lignes = sorted((ligne(f, champs) for f in liste), key=lambda r: (r["employe"], r["annee"], r["mois"]))
-    lignes = [r for r in lignes if any(r[m] for m in MONTANTS)]
+    lignes = filtrer([r for r in lignes if any(r[m] for m in MONTANTS)], args.periode)
     if not lignes:
-        quitter("aucune fiche avec un montant non nul pour ces champs : revoir les correspondances.")
+        quitter("aucune fiche avec un montant non nul : revoir les correspondances et --periode.")
     print("## Données CESU\n")
     print("| Employé | Période | Salaire brut | Salaire net | Cotis. patronales | Cotis. salariales | Coût employeur |")
     print("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
@@ -312,6 +362,7 @@ def analyseur() -> argparse.ArgumentParser:
         commande.add_argument("--liste", help="chemin de la liste de déclarations, tel qu'affiché par inventaire")
         commande.set_defaults(action=action)
         if nom == "tableau":
+            commande.add_argument("--periode", help="AAAA ou AAAA-MM : filtre les lignes et les totaux")
             commande.add_argument("--champ", action="append", default=[], help="role=cle[,cle] ; répétable")
     return parser
 

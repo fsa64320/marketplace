@@ -1,6 +1,6 @@
 {
   "name": "urssaf-cesu",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Récupère les salaires et cotisations déclarés sur le portail CESU de l'Urssaf et les met en tableau",
   "author": {
     "name": "Frederick",

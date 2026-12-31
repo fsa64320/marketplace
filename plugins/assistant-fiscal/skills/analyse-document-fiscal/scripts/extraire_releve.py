@@ -28,7 +28,8 @@ CASES_ASSURANCE_VIE = {"2CH", "2DH", "2UU", "2VV", "2WW", "2XX", "2YY", "2ZZ"}
 LIGNES_2044 = {"A": "L111", "B": "L112", "C": "L113", "D": "L114"}
 
 CODE = re.compile(r"(?<![\w=])(" + "|".join(f"{c[0]} ?{c[1:]}" for c in CASES) + r")(?!\w)")
-NOMBRE = r"[-–]?\d{1,3}(?:[ \u202f\xa0]\d{3})+(?:,\d+)?|[-–]?\d+(?:,\d+)?"
+# Un montant ne commence jamais au milieu d'un nombre (« en 2025 150 € »). Le point sépare aussi les milliers.
+NOMBRE = r"(?<!\d)(?<!\d[.,])(?:[-–]?\d{1,3}(?:[ .\u202f\xa0]\d{3})+(?:,\d+)?|[-–]?\d+(?:,\d+)?)"
 APRES_CODE = re.compile(rf"(?:\s?\(\d\))?\s*➧?\s*({NOMBRE})(?=\s*€|\s{{2,}}|\s*$)")
 MONTANT_EUROS = re.compile(rf"({NOMBRE})\s?€")
 FIN_DE_LIGNE = re.compile(rf"\s{{2,}}({NOMBRE})\s?€\s*$")
@@ -48,7 +49,7 @@ class Releve:
 
 
 def lire_nombre(texte: str) -> Decimal:
-    return Decimal(re.sub(r"[ \u202f\xa0]", "", texte).replace(",", ".").replace("–", "-"))
+    return Decimal(re.sub(r"[ .\u202f\xa0]", "", texte).replace(",", ".").replace("–", "-"))
 
 
 def valeur_apres_etiquette(lignes: list[str], numero: int) -> Decimal | None:
@@ -195,7 +196,7 @@ def afficher(retenus: list[Releve], vides: list[str], alertes: list[str]) -> Non
 def ecrire_json(chemin: Path, document: str, retenus: list[Releve]) -> None:
     """Ajoute les montants à la liste que lit « calcul_fiscal.py totaux », en remplaçant ce document."""
     anciens = json.loads(chemin.read_text(encoding="utf-8")) if chemin.exists() else []
-    lignes = [ligne for ligne in anciens if ligne["document"] != document]
+    lignes = [ligne for ligne in anciens if ligne.get("document") != document]
     lignes += [
         {"document": document, **asdict(r), "montant": None if r.montant is None else float(r.montant)} for r in retenus
     ]
