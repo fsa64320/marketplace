@@ -1,0 +1,6 @@
+# Faux positifs relus à la main. Une règle vise un fichier et, quand c'est possible, le texte exact.
+version: 2
+rules:
+  - id: LP3
+    path: SKILL.md
+    reason: "Le script du skill lit les fichiers que l'utilisateur désigne ; pas d'allowed-tools, qui accorderait des permissions sans confirmation."

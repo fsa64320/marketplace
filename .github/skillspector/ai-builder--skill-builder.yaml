@@ -1,0 +1,18 @@
+# Faux positifs relus à la main. Une règle vise un fichier et, quand c'est possible, le texte exact.
+version: 2
+rules:
+  - id: EA5
+    path: references/platforms.md
+    message: '*claude -p "List verbatim the names of the skills*'
+    reason: "Commande d'exemple, documentée pour vérifier ce que Claude Code a chargé ; le skill ne change ni modèle ni fournisseur."
+  - id: AE1
+    path: SKILL.md
+    message: '*scripts/lint_skill.py (partial)*'
+    reason: "lint_skill.py relu à la main : l'analyseur statique ne sait pas résoudre une de ses expressions, d'où l'inspection partielle."
+  - id: LP3
+    path: SKILL.md
+    reason: "Le skill lit des fichiers avec lint_skill.py, c'est son objet ; pas d'allowed-tools, qui accorderait des permissions sans confirmation."
+  - id: RA2
+    path: references/platforms.md
+    message: '*Write `~/.claude*'
+    reason: "Ligne « à ne pas faire » : le texte interdit d'écrire ce chemin."

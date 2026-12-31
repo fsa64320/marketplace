@@ -1,0 +1,7 @@
+# Faux positifs relus à la main. Une règle vise un fichier et, quand c'est possible, le texte exact.
+version: 2
+rules:
+  - id: EA5
+    path: references/platforms.md
+    message: '*claude -p "List verbatim every agent type*'
+    reason: "Commande d'exemple, documentée pour vérifier ce que Claude Code a chargé ; le skill ne change ni modèle ni fournisseur."
