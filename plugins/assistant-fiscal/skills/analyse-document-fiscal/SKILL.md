@@ -25,9 +25,9 @@ Il lit les documents fiscaux de l'utilisateur, en extrait chaque montant déclar
    - IFU : cases 2DC, 2TS, 2TR, 2BH, 2CK, 2AB, 2CA, 3VG, 3VH, telles qu'imprimées sur l'IFU.
    - Relevé SCPI : revenus fonciers (4BA directement si le foyer n'a que des SCPI ; lignes 111 à 114 de la 2044 puis 4BA s'il loue aussi un bien nu en direct au réel), revenus fonciers étrangers ouvrant droit à crédit d'impôt (4BL et 8TK), revenus étrangers exonérés retenus pour le taux effectif (4EA), plus-values immobilières (3VZ), plus-values mobilières (3VG).
    - Une case absente du document vaut `0,00 €` avec le statut `— Non concerné` : ne l'omets pas et n'en déduis aucun montant.
-4. Si plusieurs documents concernent le même foyer, additionne les montants case par case et garde le détail par document pour chaque case alimentée par plusieurs sources.
+4. Si plusieurs documents concernent le même foyer, écris dans un fichier temporaire hors du plugin la liste JSON de tous les montants relevés, un objet par montant : `{"document": "IFU Banque A", "case": "2DC", "montant": 1200.50}`, avec `null` pour un montant illisible. Lance `python3 ../optimisation-fiscale/scripts/calcul_fiscal.py totaux --fichier montants.json` depuis le dossier de ce skill et reprends ses totaux et son détail. Pour une case « Incomplet », demande le montant à l'utilisateur. Supprime ensuite le fichier : il contient des données personnelles.
 5. Applique d'abord le skill `verification-legislation` du plugin : il fixe l'année des revenus et produit la fiche de vérification qui donne chaque taux, seuil et numéro de case à utiliser. Passe-lui l'année de revenus relevée à l'étape 2.
-6. Produis la réponse en suivant `assets/format-reponse.md` : les 12 blocs, dans l'ordre. Un bloc sans objet (2044, 2047, 2074, IFI, PEA) se réduit à sa phrase « non applicable ». Omets le bloc 11 si les données ne permettent pas d'estimer.
+6. Produis la réponse en suivant `assets/format-reponse.md` : les 12 blocs, dans l'ordre. Un bloc sans objet (2044, 2047, 2074, IFI, PEA) se réduit à sa phrase « non applicable ». Chiffre le bloc 11 avec les commandes `impot` et `capital` du même script ; omets-le si le revenu imposable ou le nombre de parts manque.
 7. Formate chaque montant `X XXX,XX €` (espace pour les milliers, virgule décimale).
 8. Termine toujours par le bloc 12 (mise en garde).
 

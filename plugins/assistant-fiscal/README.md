@@ -41,7 +41,28 @@ Sans accès web, les chiffres viennent des valeurs de référence du plugin et s
 
 ## Mise à jour annuelle
 
-Les valeurs de référence sont dans `skills/verification-legislation/references/valeurs-de-reference.md` (actuellement revenus 2025 et 2026). Quand le skill signale un écart (« Valeurs de référence du plugin à mettre à jour… »), ou après le vote de la loi de finances (janvier) et la parution de la notice 2042 (avril) : mettre le fichier à jour avec sa date de vérification, bumper la version du plugin, ouvrir une PR.
+Les chiffres utilisés par le calcul sont dans `skills/verification-legislation/references/baremes.json`, les règles et autres valeurs dans `valeurs-de-reference.md`, même dossier (actuellement revenus 2025 et 2026). Quand le skill signale un écart (« Valeurs de référence du plugin à mettre à jour… »), ou après le vote de la loi de finances (janvier) et la parution de la notice 2042 (avril) : mettre le fichier à jour avec sa date de vérification, bumper la version du plugin, ouvrir une PR.
+
+Une nouvelle année s'ajoute à `baremes.json` sans toucher aux précédentes, avec un cas de test tiré d'un exemple officiel.
+
+## Script de calcul
+
+`skills/optimisation-fiscale/scripts/calcul_fiscal.py` (bibliothèque standard Python 3.11 ou plus) fait les calculs à la place du modèle. Il ne contient aucun taux.
+
+| Commande | Calcul |
+|---|---|
+| `impot` | barème, plafonnement du quotient familial, décote, tranche marginale |
+| `capital` | PFU ou option barème (2OP), CSG déductible comprise |
+| `per` | économie d'un versement, plafond et limite d'âge compris |
+| `foncier` | micro-foncier ou réel, déficit et report |
+| `meuble` | LMNP au micro-BIC ou au réel |
+| `totaux` | total par case de plusieurs documents, montants illisibles signalés |
+
+Tests, dont les exemples publiés par service-public.gouv.fr et la brochure pratique :
+
+```bash
+cd plugins/assistant-fiscal/skills/optimisation-fiscale/scripts && python3 -m unittest discover -s tests -t .
+```
 
 ## Serveur MCP
 

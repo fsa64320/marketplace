@@ -99,5 +99,9 @@ jobs:
       - name: ruff format
         run: uvx ruff format --check .
 
+      - name: Tests du calcul fiscal
+        working-directory: plugins/assistant-fiscal/skills/optimisation-fiscale/scripts
+        run: python3 -m unittest discover -s tests -t .
+
       - name: bandit
         run: uvx --python 3.12 bandit -c pyproject.toml -r scripts plugins .github/scripts

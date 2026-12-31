@@ -26,7 +26,7 @@ Il fixe l'année des revenus, confronte les valeurs de référence du plugin à 
    - sinon, il veut déclarer ou comprendre une déclaration (case, formulaire, option 2OP) et on est entre janvier et la mi-juin : revenus de l'année précédente, déclarés cette année ;
    - sinon, demande-lui s'il parle de la déclaration déjà faite (revenus de l'année précédente) ou de ses revenus de l'année en cours (déclarés l'an prochain).
 3. Si une fiche de vérification existe déjà dans la conversation pour cette année de revenus, réutilise-la et arrête-toi là.
-4. Lis `references/valeurs-de-reference.md`. Note les années de revenus qu'il couvre et la date de dernière vérification de chacune, et ne prends que la colonne de l'année fixée à l'étape 2.
+4. Lis `references/baremes.json` (barème, décote, quotient familial, prélèvements sociaux, plafonds chiffrés, par année de revenus ; c'est aussi le fichier que lit le script de calcul) et `references/valeurs-de-reference.md` (règles et autres valeurs). Ne prends que les valeurs de l'année fixée à l'étape 2 et note leur date de vérification.
 5. Dresse la liste à vérifier : les valeurs dont dépend la demande de l'utilisateur, les numéros de cases que tu vas citer, et la section « À vérifier chaque année » du fichier. Ne vérifie pas tout le fichier si la question n'en touche qu'une ligne.
 6. Si un outil de recherche web est disponible, vérifie chaque élément pour l'année fixée à l'étape 2 :
    - mets l'année dans chaque requête (« plafond PER versements 2026 ») ;
