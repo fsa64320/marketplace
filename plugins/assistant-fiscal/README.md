@@ -33,7 +33,7 @@ Chaque skill renvoie aux autres pour ce qui n'est pas de son ressort.
 
 Le plugin ne code aucune année en dur. Avant tout calcul, chaque skill applique `verification-legislation`, qui :
 
-1. fixe l'année des revenus (document fourni, date du jour, ou question à l'utilisateur) ;
+1. fixe l'année des revenus (document fourni, intention de déclarer ou d'agir, date du jour, ou question à l'utilisateur) ;
 2. vérifie sur les sources officielles (impots.gouv.fr, BOFiP, service-public.fr, Légifrance) les taux, seuils et cases dont la réponse dépend, ainsi que la loi de finances et la LFSS de l'année ;
 3. affiche en tête de réponse une fiche qui donne, pour chaque chiffre, sa valeur, son statut (✅ vérifié, ⚠️ à confirmer, ❌ non vérifié) et sa source.
 
@@ -41,7 +41,7 @@ Sans accès web, les chiffres viennent des valeurs de référence du plugin et s
 
 ## Mise à jour annuelle
 
-Les valeurs de référence sont dans `skills/verification-legislation/references/valeurs-de-reference.md` (actuellement revenus 2025). Quand le skill signale un écart (« Valeurs de référence du plugin à mettre à jour… »), ou après le vote de la loi de finances (janvier) et la parution de la notice 2042 (avril) : mettre le fichier à jour avec sa date de vérification, bumper la version du plugin, ouvrir une PR.
+Les valeurs de référence sont dans `skills/verification-legislation/references/valeurs-de-reference.md` (actuellement revenus 2025 et 2026). Quand le skill signale un écart (« Valeurs de référence du plugin à mettre à jour… »), ou après le vote de la loi de finances (janvier) et la parution de la notice 2042 (avril) : mettre le fichier à jour avec sa date de vérification, bumper la version du plugin, ouvrir une PR.
 
 ## Serveur MCP
 

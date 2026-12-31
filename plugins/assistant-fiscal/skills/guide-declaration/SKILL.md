@@ -44,8 +44,10 @@ Il accompagne l'utilisateur écran par écran dans sa déclaration en ligne, en 
 | 3VG / 3VH | Plus-values / moins-values de cession de valeurs mobilières | IFU |
 
 6. Revenus fonciers (rubrique 4) :
-   - revenus fonciers bruts du foyer sous le seuil du micro-foncier de la fiche et pas d'option pour le réel : micro-foncier, case 4BE, abattement forfaitaire appliqué par l'administration ;
-   - sinon : formulaire 2044 (ligne 211 loyers, lignes 221 à 250 charges et intérêts ; lignes 111 à 114 pour les SCPI), résultat reporté en 4BA (bénéfice), 4BB ou 4BC (déficit).
+   - le foyer ne détient que des parts de SCPI, sans louer de bien nu en direct : pas de micro-foncier, même sous le seuil, et pas de 2044 ; reporte en 4BA le revenu net indiqué par les SCPI, diminué des intérêts de l'emprunt personnel souscrit pour les parts, et fais joindre le détail par SCPI (une SCPI à régime fiscal spécial, par exemple Malraux ou Robien, sort de cette règle : vérifie la notice 2044) ;
+   - le foyer loue un bien nu en direct (avec ou sans SCPI), ses revenus fonciers bruts, quote-part des SCPI comprise, sont sous le seuil du micro-foncier de la fiche et il n'opte pas pour le réel : micro-foncier, case 4BE, abattement forfaitaire appliqué par l'administration ;
+   - sinon : formulaire 2044 (ligne 211 loyers, lignes 221 à 250 charges et intérêts ; lignes 111 à 114 pour les SCPI), bénéfice reporté en 4BA ;
+   - déficit : 4BC pour la part imputable sur le revenu global (charges hors intérêts d'emprunt, dans la limite de la fiche), 4BB pour le reste (intérêts d'emprunt et excédent), reportable dix ans sur les revenus fonciers.
 7. Revenus de source étrangère : fais remplir la 2047 avant la 2042, pays par pays, puis reporter 4BL et 8TK (crédit d'impôt égal à l'impôt français) ou 4EA (taux effectif). Rappelle que 8TK et 4EA sont rarement pré-remplies.
 8. Charges, réductions et crédits d'impôt (rubriques 6 et 7) : versements PER (6NS, 6NT, 6NU), pension alimentaire (6GI), dons (7UF, 7UD), emploi à domicile (7DB), garde d'enfant de moins de 6 ans (7GA à 7GC).
 9. Option barème (case 2OP) : ne tranche pas ici. Si l'utilisateur hésite, applique la procédure de `optimisation-fiscale`, levier 1.
