@@ -68,7 +68,9 @@ cd plugins/assistant-fiscal/skills/optimisation-fiscale/scripts && python3 -m un
 
 `skills/analyse-document-fiscal/scripts/extraire_releve.py` lit les cases imprimées dans un PDF qui contient du texte, avec la page et la ligne lue pour chaque montant. Il signale les cases vides, les montants contradictoires et les totaux incohérents. Il distingue les montants du régime réel de ceux du micro-foncier quand le relevé donne les deux.
 
-Il a besoin de `pdftotext` et `pdfimages` (paquet poppler ; `brew install poppler` sur Mac). Sans eux, ou pour un scan, il rend le code 3 et le modèle lit le document à l'œil. Rien n'est envoyé sur le réseau par le script.
+Il a besoin de `pdftotext`, `pdfimages` et `pdftoppm` (paquet poppler ; `brew install poppler` sur Mac).
+
+Pour un scan ou un texte illisible, il lit les pages avec Tesseract, sur le poste (`brew install tesseract tesseract-lang` sur Mac ; sans le français, il utilise l'anglais). Les montants lus ainsi sont marqués à vérifier. Sans Tesseract, ou si l'OCR ne trouve aucune case, il rend le code 3 et le modèle lit le document à l'œil. Rien n'est envoyé sur le réseau par le script.
 
 Les tests utilisent des documents inventés. Ne mets jamais un vrai relevé dans ce dépôt, qui est public.
 

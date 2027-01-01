@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from decimal import Decimal as D
 from pathlib import Path
+from unittest import mock
 
 import extraire_releve as e
 
@@ -59,6 +60,15 @@ ASSURANCE_VIE = """
    Produits, versements avant le 27/09/2017                 2CH   400
    Revenus soumis aux prélèvements sociaux sans CSG déductible   2CG   900
    Autres revenus avec CSG déductible                       2DF   400
+"""
+REF_LIGNE = """
+DÉSIGNATION                                              Ref.Ligne   MONTANT
+- Revenus des actions et parts abattement de 40% si option barème          31
+- Intérêts et autres produits de placement à revenu fixe   Gains   TR      12
+- Revenus déjà soumis aux prélèvements sociaux avec CSG déductible si option barème   43
+- Autres revenus déjà soumis aux prélèvements sociaux avec CSG déductible
+  CK 5
+- Prélèvement forfaitaire non libératoire déjà versé
 """
 PAGE_REEL = "Pour les personnes déclarant au régime réel\n l'impôt français   8TK   668 €\n"
 PAGE_MICRO = "Pour les personnes déclarant au régime micro-foncier\n l'impôt français   8TK   846 €\n"
@@ -123,6 +133,18 @@ class Controles(unittest.TestCase):
         retenus = e.retenir(e.relever(ASSURANCE_VIE), "reel")[0]
         self.assertEqual({r.case for r in retenus}, {"2UU", "2VV", "2WW", "2CH", "2CG", "2DF"})
         self.assertEqual(e.controler(retenus), ["2VV + 2WW (800) différent de 2UU (900)"])
+
+    def test_releve_ref_ligne_sans_le_2(self):
+        self.assertEqual(montants(REF_LIGNE), {"2DC": 31, "2TR": 12, "2BH": 43, "2CK": 5})
+        self.assertEqual(montants(REF_LIGNE.replace("Ref.Ligne", "")), {})
+
+    def test_ocr_pour_un_scan_seulement(self):
+        with mock.patch.object(e, "executer", return_value="x " * 300), mock.patch.object(e, "lire_par_ocr") as ocr:
+            ocr.return_value = "lu"
+            with mock.patch.object(e, "est_un_scan", return_value=False):
+                self.assertEqual(e.lire_texte(Path("a.pdf"))[1], "")
+            with mock.patch.object(e, "est_un_scan", return_value=True):
+                self.assertEqual(e.lire_texte(Path("a.pdf")), ("lu", "document scanné"))
 
     def test_texte_illisible(self):
         self.assertTrue(e.texte_illisible("\x01\ufffd" * 500))
