@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Relève les cases fiscales imprimées dans un IFU ou un relevé SCPI au format PDF.
 
-Codes de sortie : 0 relevé fait, 2 fichier refusé, 3 document à lire à l'œil (scan, texte illisible, pas de pdftotext).
+Un scan ou un texte illisible passe par l'OCR de Tesseract, s'il est installé.
+Codes de sortie : 0 relevé fait, 2 fichier refusé, 3 document à lire à l'œil (ni texte ni OCR exploitable).
 """
 
 import argparse
@@ -10,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
@@ -37,6 +39,18 @@ TOTAL_2044 = re.compile(rf"(?<!\S)([ABCD])\.?\s+(?:➧\s*({NOMBRE})(?=\s|$)|({NO
 ETIQUETTE = re.compile(r"^\s*(\d ?[A-Z]{2})\s*(?::|\(ou\b)")
 PAGE_MICRO = re.compile(r"(?:imposition|déclarant) au régime micro", re.IGNORECASE)
 PAGE_REEL = re.compile(r"(?:imposition|déclarant) au régime réel", re.IGNORECASE)
+
+# Relevé « DÉSIGNATION | Ref.Ligne | MONTANT » (Crédit Agricole) : cases sans le « 2 », que l'OCR perd parfois.
+PAGE_REF_LIGNE = re.compile(r"Ref\.? ?Ligne", re.IGNORECASE)
+CODE_COURT = re.compile(rf"(?<!\S)(TR|BH|CK|DC)\s+({NOMBRE})\s*$")
+LIBELLES = {
+    "2DC": "revenus des actions et parts",
+    "2TS": "autres revenus distribu[ée]s",
+    "2TR": "placement [àa] revenu fixe",
+    "2CG": "sans CSG d[ée]ductible",
+    "2BH": "avec CSG d[ée]ductible si option",
+    "2CK": "lib[ée]ratoire d[ée]j[àa] vers[ée]",
+}
 
 
 @dataclass(frozen=True)
@@ -79,6 +93,15 @@ def releves_de_la_ligne(lignes: list[str], numero: int) -> Iterator[tuple[str, D
         yield code[1].replace(" ", ""), lire_nombre(trouve[1]) if trouve else None
 
 
+def releves_ref_ligne(ligne: str) -> Iterator[tuple[str, Decimal]]:
+    if court := CODE_COURT.search(ligne):
+        yield f"2{court[1]}", lire_nombre(court[2])
+        return
+    for case, libelle in LIBELLES.items():
+        if trouve := re.search(rf"{libelle}.*\s({NOMBRE})\s*$", ligne, re.IGNORECASE):
+            yield case, lire_nombre(trouve[1])
+
+
 def regime_de_la_page(page: str) -> str:
     micro, reel = bool(PAGE_MICRO.search(page)), bool(PAGE_REEL.search(page))
     return "micro" if micro and not reel else "reel" if reel and not micro else ""
@@ -92,6 +115,7 @@ def regime_de_la_case(case: str, regime: str) -> str:
 
 def relever_page(texte: str, page: int) -> Iterator[Releve]:
     lignes, regime_page = texte.splitlines(), regime_de_la_page(texte)
+    ref_ligne = bool(PAGE_REF_LIGNE.search(texte))
     for numero, ligne in enumerate(lignes):
         source = " ".join(ligne.split())
         # Sur une ligne à deux régimes, ce qui précède la première case micro relève du réel, la suite du micro.
@@ -102,6 +126,8 @@ def relever_page(texte: str, page: int) -> Iterator[Releve]:
         for case, montant in releves_de_la_ligne(lignes, numero):
             regime = regime_de_la_case(case, regime)
             yield Releve(case, montant, page, regime, source)
+        for case, montant in releves_ref_ligne(ligne) if ref_ligne else ():
+            yield Releve(case, montant, page, "", source)
         for lettre, apres_fleche, en_euros in TOTAL_2044.findall(ligne):
             yield Releve(LIGNES_2044[lettre], lire_nombre(apres_fleche or en_euros), page, "reel", source)
 
@@ -182,6 +208,28 @@ def est_un_scan(pdf: Path, pages: int) -> bool:
     return len(pleines) * 2 >= pages
 
 
+def lire_par_ocr(pdf: Path) -> str:
+    """Pages rendues en images puis lues par Tesseract, sur le poste. Les images sont effacées en sortie."""
+    langue = "fra" if "fra" in executer("tesseract", "--list-langs").split() else "eng"
+    with tempfile.TemporaryDirectory() as dossier:
+        executer("pdftoppm", "-r", "300", "-png", str(pdf), str(Path(dossier) / "page"))
+        # --psm 4 : une colonne de lignes. Les autres modes inventent des chiffres à partir des bordures.
+        return "\f".join(
+            executer("tesseract", str(image), "-", "-l", langue, "--psm", "4")
+            for image in sorted(Path(dossier).glob("*.png"))
+        )
+
+
+def lire_texte(pdf: Path) -> tuple[str, str]:
+    """Texte du PDF, et le motif du passage par l'OCR (« » si le texte d'origine est exploitable)."""
+    texte = executer("pdftotext", "-layout", str(pdf), "-")
+    if est_un_scan(pdf, max(1, texte.count("\f"))):
+        return lire_par_ocr(pdf), "document scanné"
+    if texte_illisible(texte):
+        return lire_par_ocr(pdf), "texte du PDF illisible"
+    return texte, ""
+
+
 def afficher(retenus: list[Releve], vides: list[str], alertes: list[str]) -> None:
     print("| Case | Montant | Page | Ligne lue |\n|---|---|---|---|")
     for r in retenus:
@@ -220,18 +268,18 @@ def main() -> int:
         print(f"Fichier introuvable : {args.pdf}", file=sys.stderr)
         return 2
     try:
-        texte = executer("pdftotext", "-layout", str(args.pdf), "-")
-        scan = est_un_scan(args.pdf, max(1, texte.count("\f")))
+        texte, ocr = lire_texte(args.pdf)
     except FileNotFoundError as manquant:
-        return a_lire_a_l_oeil(f"{manquant} n'est pas installé (paquet poppler)")
+        return a_lire_a_l_oeil(f"{manquant} n'est pas installé (poppler pour lire le PDF, tesseract pour un scan)")
     except subprocess.CalledProcessError:
         return a_lire_a_l_oeil("PDF protégé ou endommagé")
-    if scan or texte_illisible(texte):
-        return a_lire_a_l_oeil("document scanné" if scan else "texte du PDF illisible")
     retenus, vides, conflits = retenir(relever(texte), args.regime)
     if not retenus:
-        return a_lire_a_l_oeil("aucune case reconnue")
-    afficher(retenus, vides, conflits + controler(retenus))
+        return a_lire_a_l_oeil(f"aucune case reconnue{f' par OCR ({ocr})' if ocr else ''}")
+    alertes = conflits + controler(retenus)
+    if ocr:
+        alertes.insert(0, f"Lu par OCR ({ocr}) : vérifie chaque montant et chaque case sur le document.")
+    afficher(retenus, vides, alertes)
     if args.json:
         ecrire_json(args.json, args.document, retenus)
     return 0
